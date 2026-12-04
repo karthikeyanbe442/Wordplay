@@ -1,0 +1,283 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Wordplay flashcard MVP (SAM + CloudFormation)
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedPattern: "^[a-z0-9-]+$"
+
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Timeout: 20
+    MemorySize: 256
+
+Resources:
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub wordplay-${Environment}
+      AutoVerifiedAttributes:
+        - email
+      UsernameAttributes:
+        - email
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Mutable: true
+          Required: true
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub wordplay-client-${Environment}
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+        - ALLOW_USER_SRP_AUTH
+
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: admin
+      UserPoolId: !Ref UserPool
+
+  WordsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub wordplay-words-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: gradeLevel
+          AttributeType: S
+        - AttributeName: wordId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: gradeLevel
+          KeyType: HASH
+        - AttributeName: wordId
+          KeyType: RANGE
+
+  UserStatsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub wordplay-user-stats-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub wordplay-media-${AWS::AccountId}-${AWS::Region}-${Environment}
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - "*"
+            AllowedMethods:
+              - GET
+              - PUT
+            AllowedOrigins:
+              - "*"
+            MaxAge: 3000
+
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub wordplay-frontend-${AWS::AccountId}-${AWS::Region}-${Environment}
+      WebsiteConfiguration:
+        IndexDocument: index.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicRead
+            Effect: Allow
+            Principal: "*"
+            Action:
+              - s3:GetObject
+            Resource: !Sub ${FrontendBucket.Arn}/*
+
+  FrontendDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: FrontendS3Origin
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            S3OriginConfig: {}
+        DefaultCacheBehavior:
+          TargetOriginId: FrontendS3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+          CachedMethods:
+            - GET
+            - HEAD
+          Compress: true
+          ForwardedValues:
+            QueryString: false
+
+  WordplayApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: "$default"
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowHeaders:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - OPTIONS
+      Auth:
+        DefaultAuthorizer: CognitoAuthorizer
+        Authorizers:
+          CognitoAuthorizer:
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+              audience:
+                - !Ref UserPoolClient
+            IdentitySource: "$request.header.Authorization"
+
+  WordplayFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/api/
+      Handler: index.handler
+      Environment:
+        Variables:
+          WORDS_TABLE: !Ref WordsTable
+          USER_STATS_TABLE: !Ref UserStatsTable
+          MEDIA_BUCKET: !Ref MediaBucket
+          USER_POOL_CLIENT_ID: !Ref UserPoolClient
+          AWS_NODEJS_CONNECTION_REUSE_ENABLED: "1"
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:Query
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+                - dynamodb:DeleteItem
+              Resource: !GetAtt WordsTable.Arn
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+              Resource: !GetAtt UserStatsTable.Arn
+            - Effect: Allow
+              Action:
+                - s3:PutObject
+              Resource: !Sub ${MediaBucket.Arn}/*
+            - Effect: Allow
+              Action:
+                - cognito-idp:InitiateAuth
+              Resource: "*"
+      Events:
+        HealthRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WordplayApi
+            Path: /health
+            Method: GET
+            Auth:
+              Authorizer: NONE
+        LoginRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WordplayApi
+            Path: /auth/login
+            Method: POST
+            Auth:
+              Authorizer: NONE
+        GetWordsRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WordplayApi
+            Path: /words
+            Method: GET
+        CreateWordRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WordplayApi
+            Path: /words
+            Method: POST
+        UpdateWordRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WordplayApi
+            Path: /words/{wordId}
+            Method: PUT
+        DeleteWordRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WordplayApi
+            Path: /words/{wordId}
+            Method: DELETE
+        PresignRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WordplayApi
+            Path: /uploads/presign
+            Method: POST
+        StatsRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WordplayApi
+            Path: /me/stats
+            Method: GET
+        DailyCheckInRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WordplayApi
+            Path: /me/daily-checkin
+            Method: POST
+
+Outputs:
+  ApiBaseUrl:
+    Description: Base URL for the HTTP API
+    Value: !Sub https://${WordplayApi}.execute-api.${AWS::Region}.amazonaws.com
+
+  FrontendBucketName:
+    Value: !Ref FrontendBucket
+
+  FrontendCloudFrontDomain:
+    Value: !GetAtt FrontendDistribution.DomainName
+
+  MediaBucketName:
+    Value: !Ref MediaBucket
+
+  UserStatsTableName:
+    Value: !Ref UserStatsTable
+
+  CognitoUserPoolId:
+    Value: !Ref UserPool
+
+  CognitoUserPoolClientId:
+    Value: !Ref UserPoolClient

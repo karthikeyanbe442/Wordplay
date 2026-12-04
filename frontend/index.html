@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wordplay Flashcards</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <h1>Wordplay Flashcards</h1>
+        <p>Language-agnostic cards by grade level with admin authoring.</p>
+      </header>
+
+      <section id="loginSection" class="panel">
+        <h2>Sign In</h2>
+        <form id="loginForm">
+          <label>Email</label>
+          <input id="email" type="email" autocomplete="username" required />
+          <label>Password</label>
+          <input id="password" type="password" autocomplete="current-password" required />
+          <button type="submit">Login</button>
+        </form>
+        <p class="hint">Use Cognito users you create after stack deployment.</p>
+      </section>
+
+      <section id="appSection" class="hidden">
+        <div class="panel userbar">
+          <div>
+            <strong id="userEmail"></strong>
+            <span id="userRole" class="badge"></span>
+          </div>
+          <div class="row compact">
+            <button id="a11yToggleBtn" class="secondary" type="button">Accessibility Mode: Off</button>
+            <button id="logoutBtn" class="secondary">Logout</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <section class="panel">
+            <h2>Daily Challenge</h2>
+            <div class="stats-grid">
+              <article class="stat-box">
+                <h3>Streak</h3>
+                <p id="streakValue">0</p>
+              </article>
+              <article class="stat-box">
+                <h3>XP</h3>
+                <p id="xpValue">0</p>
+              </article>
+              <article class="stat-box">
+                <h3>Admin Quota Left</h3>
+                <p id="quotaValue">-</p>
+              </article>
+            </div>
+            <div class="row">
+              <button id="dailyCheckInBtn" type="button">Claim Daily XP</button>
+              <button id="refreshStatsBtn" type="button" class="secondary">Refresh Stats</button>
+            </div>
+            <p class="hint">Claim once per day to keep your streak alive.</p>
+          </section>
+
+          <section class="panel">
+            <h2>User Flashcards</h2>
+            <div class="row">
+              <label>Grade</label>
+              <input id="gradeFilter" placeholder="1" value="1" />
+              <label>Language</label>
+              <input id="languageFilter" placeholder="en" value="en" />
+              <button id="loadWordsBtn">Load</button>
+              <button id="nextCardBtn" class="secondary">Next</button>
+            </div>
+            <article id="card" class="card">
+              <p class="empty">Load words to start.</p>
+            </article>
+          </section>
+
+          <section id="adminPanel" class="panel hidden">
+            <h2>Admin: Manage Words</h2>
+            <form id="wordForm">
+              <label>Grade Level</label>
+              <input id="adminGrade" placeholder="1" required />
+              <label>Word</label>
+              <input id="adminWord" placeholder="apple" required />
+              <label>Language Code</label>
+              <input id="adminLanguage" placeholder="en" required />
+              <label>Glyph Fallback</label>
+              <input id="adminGlyph" placeholder="🍎" />
+              <label>Optional Image</label>
+              <input id="adminImage" type="file" accept="image/*" />
+              <button type="submit">Create Word</button>
+            </form>
+
+            <div class="row">
+              <input id="adminListGrade" value="1" placeholder="Grade to list" />
+              <button id="refreshAdminList" class="secondary">Refresh Grade</button>
+            </div>
+
+            <ul id="adminWordList" class="word-list"></ul>
+          </section>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden"></div>
+    </main>
+
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+  </html>

@@ -1,0 +1,246 @@
+:root {
+  --bg: #f5f2ea;
+  --ink: #1d2428;
+  --accent: #ff6a3d;
+  --accent-dark: #d34f2a;
+  --panel: #fffaf0;
+  --muted: #6a7277;
+  --danger: #bb2d3b;
+}
+
+@font-face {
+  font-family: "OpenDyslexicFallback";
+  src: local("Comic Sans MS");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 20% 20%, #ffe6c7, transparent 30%),
+    radial-gradient(circle at 80% 10%, #d2f3ff, transparent 25%),
+    var(--bg);
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.hero h1 {
+  margin-bottom: 0.3rem;
+}
+
+.hero p {
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid #e8dfd0;
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 0.9rem 0;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+}
+
+.userbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.stat-box {
+  background: #fff;
+  border: 1px solid #e7dccb;
+  border-radius: 10px;
+  padding: 0.6rem;
+}
+
+.stat-box h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.stat-box p {
+  margin: 0.35rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.compact {
+  gap: 0.3rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+button {
+  font: inherit;
+  border-radius: 8px;
+  border: 1px solid #d6ccbb;
+  padding: 0.55rem 0.7rem;
+}
+
+input {
+  background: #fff;
+}
+
+button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent-dark);
+}
+
+button.secondary {
+  background: #e7ecef;
+  color: var(--ink);
+}
+
+button.secondary:hover {
+  background: #d2dbe1;
+}
+
+button.danger {
+  background: var(--danger);
+}
+
+.badge {
+  margin-left: 0.6rem;
+  padding: 0.2rem 0.5rem;
+  background: #eee5d8;
+  border-radius: 999px;
+}
+
+.card {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #d8cdbb;
+  border-radius: 12px;
+  background: #fff;
+  padding: 1rem;
+  text-align: center;
+}
+
+.card-content img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.glyph {
+  font-size: 4rem;
+  line-height: 1;
+}
+
+.word-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.8rem 0 0;
+}
+
+.word-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid #efe5d8;
+  padding: 0.6rem 0;
+}
+
+.hidden {
+  display: none;
+}
+
+.hint,
+.empty {
+  color: var(--muted);
+}
+
+.toast {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  background: #1f2c36;
+  color: #fff;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+}
+
+.toast.error {
+  background: #8d1c29;
+}
+
+body.a11y {
+  --bg: #0e0e0e;
+  --ink: #f8f8f8;
+  --panel: #1c1c1c;
+  --muted: #d7d7d7;
+  --accent: #ffcc00;
+  --accent-dark: #f0bf00;
+  --danger: #ff5151;
+  font-family: "OpenDyslexicFallback", "Trebuchet MS", sans-serif;
+  letter-spacing: 0.02em;
+}
+
+body.a11y .panel,
+body.a11y .card,
+body.a11y input {
+  border-color: #4a4a4a;
+}
+
+body.a11y button {
+  color: #0f0f0f;
+  font-weight: 700;
+}
+
+body.a11y button.secondary {
+  color: #1b1b1b;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 0.6rem;
+  }
+
+  .card {
+    min-height: 220px;
+  }
+}

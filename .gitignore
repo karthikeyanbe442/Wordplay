@@ -1,0 +1,6 @@
+.aws-sam/
+.env
+.env.*
+node_modules/
+dist/
+*.log

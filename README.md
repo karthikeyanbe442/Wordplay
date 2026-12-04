@@ -2,6 +2,77 @@
 
 This repository contains a fast MVP for a language-agnostic flashcard game.
 
+## Hackathon Overview (For Judges)
+
+Wordplay is a cloud-native vocabulary learning platform designed to improve daily language practice.
+
+### Problem
+
+Many vocabulary tools are either too generic for classrooms or too hard for educators to maintain. Learners need a system that is engaging, level-aware, and inclusive.
+
+### Solution
+
+Wordplay delivers a complete learner and admin experience:
+
+- Learners study flashcards by grade level and language.
+- Daily check-ins, streaks, and XP encourage consistent learning habits.
+- Admins can create, edit, and delete words without touching code.
+- Optional image support improves comprehension for early learners and multilingual users.
+- Accessibility mode supports high-contrast visuals and dyslexia-friendly typography.
+
+### Why It Matters
+
+- Improves retention through repeated daily practice loops.
+- Supports multilingual and mixed-grade environments.
+- Reduces content maintenance friction for teachers and program managers.
+- Demonstrates a practical path from MVP to production-scale deployment.
+
+## Judging Highlights
+
+### Innovation
+
+- Combines language-agnostic content design with engagement mechanics (streak + XP) in a serverless architecture.
+- Integrates role-based content authoring and learner delivery in one deployable system.
+
+### Technical Depth
+
+- Infrastructure as Code with AWS SAM and CloudFormation.
+- Secure API access using Cognito JWT authorization.
+- Serverless compute with Lambda and HTTP API.
+- Persistent storage with DynamoDB.
+- Media upload flow with presigned S3 URLs.
+- Frontend hosting on S3 with global delivery through CloudFront.
+
+### Scalability and Maintainability
+
+- Serverless services scale without manual server management.
+- Clear separation between frontend and API layers.
+- Reproducible one-command deployment script for fast environment setup.
+
+## Quick Architecture
+
+1. User signs in through Cognito-backed login.
+2. Frontend calls HTTP API endpoints with JWT bearer token.
+3. Lambda handles word CRUD, stats, and daily check-in logic.
+4. DynamoDB stores words and learner progress metadata.
+5. S3 stores media and static site assets.
+6. CloudFront serves the frontend globally.
+
+## Demo Flow For Judges
+
+1. Log in as learner and load words for a selected grade and language.
+2. Navigate cards and claim the daily check-in reward.
+3. Log in as admin and create a new word (optionally with image).
+4. Refresh word list and show content update in learner flow.
+5. Highlight role-based access and secure API behavior.
+
+## Impact and Real-World Use
+
+- School vocabulary practice and enrichment programs.
+- Language tutoring and after-school learning labs.
+- Internal training contexts where term memorization is required.
+- Foundation for future features like quizzes, leaderboards, and adaptive recommendations.
+
 ## Included
 
 - SAM template (`template.yaml`) with:
